@@ -1,6 +1,8 @@
 # SecuriBank
 
 SecuriBank is a cybersecurity SOC analyst training lab built with Python and Flask. It runs two local web apps side by side and stores all state in JSON files only.
+#Running
+python run.py
 
 ## Install
 
