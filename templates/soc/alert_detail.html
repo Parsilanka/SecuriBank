@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert Detail</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="soc-shell">
+  <main class="panel alert-panel">
+    <a class="link-btn ghost" href="{{ url_for('dashboard') }}">Back to SOC</a>
+    <h1>Alert {{ event.id }}</h1>
+    <div class="detail-grid">
+      <div><span>Type</span><strong>{{ event.type }}</strong></div>
+      <div><span>Severity</span><strong>{{ event.severity }}</strong></div>
+      <div><span>Status</span><strong>{{ event.status }}</strong></div>
+      <div><span>Source IP</span><strong>{{ event.source_ip }}</strong></div>
+      <div><span>User</span><strong>{{ event.username or 'anonymous' }}</strong></div>
+      <div><span>URL</span><strong>{{ event.url }}</strong></div>
+    </div>
+    <section class="payload-block">
+      <h2>Payload</h2>
+      <pre>{{ event.payload }}</pre>
+    </section>
+    <form method="post" action="{{ url_for('update_alert_status', event_id=event.id) }}" class="status-form">
+      <label>
+        Update Status
+        <select name="status">
+          {% for status in statuses %}
+          <option value="{{ status }}" {% if status == event.status %}selected{% endif %}>{{ status }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="primary-btn">Save Status</button>
+    </form>
+  </main>
+</body>
+</html>

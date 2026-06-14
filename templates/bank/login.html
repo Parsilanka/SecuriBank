@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecuriBank Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bank-shell">
+  <main class="bank-auth-shell">
+    <section class="bank-card auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">SB</div>
+        <div>
+          <h1>SecuriBank</h1>
+          <p>Secure Banking Since 1987</p>
+        </div>
+      </div>
+      <h2>Account Access</h2>
+      <form method="post" class="stack-form">
+        <label>
+          Username
+          <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        {% if error %}
+        <div class="alert error">{{ error }}</div>
+        {% endif %}
+        <button type="submit" class="primary-btn">Sign In</button>
+      </form>
+      <div class="helper-text">
+        Try <strong>admin/password123</strong>, <strong>alice/letmein</strong>, or <strong>bob/qwerty</strong>.
+      </div>
+    </section>
+  </main>
+</body>
+</html>

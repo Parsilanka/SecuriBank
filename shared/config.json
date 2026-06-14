@@ -1,0 +1,5 @@
+{
+  "waf_enabled": false,
+  "honeypot_enabled": false,
+  "session_version": 1
+}

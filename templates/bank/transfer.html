@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecuriBank Transfer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bank-shell">
+  <header class="bank-topbar">
+    <div>
+      <div class="brand-inline">SecuriBank</div>
+      <div class="subtitle">Funds Transfer</div>
+    </div>
+    <nav class="bank-nav">
+      <a class="link-btn ghost" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+      <a class="link-btn ghost" href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+  </header>
+
+  <main class="bank-auth-shell transfer-shell">
+    <section class="bank-card auth-card">
+      <h1>Transfer Funds</h1>
+      <form method="post" class="stack-form">
+        <label>
+          To Account
+          <input type="text" name="to_account" required>
+        </label>
+        <label>
+          Amount
+          <input type="text" name="amount" required>
+        </label>
+        <label>
+          Note
+          <textarea name="note" rows="4" placeholder="Optional note"></textarea>
+        </label>
+        <button type="submit" class="primary-btn">Submit Transfer</button>
+      </form>
+
+      {% if confirmation %}
+      <div class="confirmation-box">
+        <h2>Transfer Submitted</h2>
+        <p><strong>To Account:</strong> {{ confirmation.to_account }}</p>
+        <p><strong>Amount:</strong> {{ confirmation.amount }}</p>
+        <p><strong>Note:</strong> <span class="note-sink">{{ confirmation.note | safe }}</span></p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

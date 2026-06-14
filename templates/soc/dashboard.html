@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecuriBank SOC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="soc-shell" data-waf-enabled="{{ 'true' if config.waf_enabled else 'false' }}" data-honeypot-enabled="{{ 'true' if config.honeypot_enabled else 'false' }}">
+  <main class="soc-layout">
+    <section class="soc-hero">
+      <div>
+        <div class="soc-kicker">SECURITY OPERATIONS CENTER</div>
+        <h1>SecuriBank Incident Response Console</h1>
+        <p>Matrix-style telemetry for analyst training, triage, and containment drills.</p>
+      </div>
+      <div class="soc-status-row">
+        <span class="pill matrix">WAF: <strong id="waf-state">{{ 'ON' if config.waf_enabled else 'OFF' }}</strong></span>
+        <span class="pill matrix">Honeypot: <strong id="honeypot-state">{{ 'ON' if config.honeypot_enabled else 'OFF' }}</strong></span>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card"><span>Total Events</span><strong id="total-events">{{ stats.total_events }}</strong></article>
+      <article class="stat-card"><span>Critical Alerts</span><strong id="critical-alerts">{{ stats.critical_alerts }}</strong></article>
+      <article class="stat-card"><span>Blocked IPs</span><strong id="blocked-ips">{{ stats.blocked_ips }}</strong></article>
+      <article class="stat-card"><span>Active Incidents</span><strong id="active-incidents">{{ stats.active_incidents }}</strong></article>
+    </section>
+
+    <section class="soc-main-grid">
+      <article class="panel feed-panel">
+        <div class="panel-header">
+          <h2>Live Event Feed</h2>
+          <span>Auto-refresh every 3 seconds</span>
+        </div>
+        <div class="feed-table-wrap">
+          <table class="feed-table">
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Timestamp</th>
+                <th>Type</th>
+                <th>Source IP</th>
+                <th>User</th>
+                <th>Payload</th>
+              </tr>
+            </thead>
+            <tbody id="event-feed">
+              {% for event in events %}
+              <tr data-event-id="{{ event.id }}" class="severity-{{ event.severity|lower }}">
+                <td><span class="severity-badge severity-{{ event.severity|lower }}">{{ event.severity }}</span></td>
+                <td>{{ event.timestamp }}</td>
+                <td>{{ event.type }}</td>
+                <td>{{ event.source_ip }}</td>
+                <td>{{ event.username or 'anonymous' }}</td>
+                <td>{{ event.payload[:120] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <aside class="panel contain-panel">
+        <div class="panel-header">
+          <h2>Quick Containment</h2>
+          <span>Respond in one click</span>
+        </div>
+        <div class="containment-stack">
+          <label>
+            Block IP
+            <div class="inline-form">
+              <input id="block-ip-input" type="text" placeholder="10.0.0.10">
+              <button data-action="block-ip" class="primary-btn">Block IP</button>
+            </div>
+          </label>
+          <label>
+            Lock User
+            <div class="inline-form">
+              <input id="lock-user-input" type="text" placeholder="alice">
+              <button data-action="lock-user" class="primary-btn">Lock User</button>
+            </div>
+          </label>
+          <button data-action="clear-sessions" class="danger-btn">Kill All Sessions</button>
+          <button data-action="toggle-waf" class="ghost-btn">Toggle WAF</button>
+          <button data-action="toggle-honeypot" class="ghost-btn">Toggle Honeypot</button>
+        </div>
+        <div id="containment-status" class="status-box">Ready.</div>
+      </aside>
+    </section>
+
+    <section class="soc-main-grid soc-secondary-grid">
+      <article class="panel intel-panel">
+        <div class="panel-header">
+          <h2>Threat Intel Snapshot</h2>
+          <span>Top attacking IPs and targeted users</span>
+        </div>
+        <div class="intel-grid">
+          <div class="intel-box">
+            <h3>Top Attacking IPs</h3>
+            <ol id="top-ips">
+              {% for ip, count in stats.top_attacking_ips %}
+              <li><span>{{ ip }}</span><strong>{{ count }}</strong></li>
+              {% endfor %}
+            </ol>
+          </div>
+          <div class="intel-box">
+            <h3>Top Targeted Users</h3>
+            <ol id="top-users">
+              {% for username, count in stats.top_targeted_usernames %}
+              <li><span>{{ username }}</span><strong>{{ count }}</strong></li>
+              {% endfor %}
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel intel-panel">
+        <div class="panel-header">
+          <h2>Severity Breakdown</h2>
+          <span>Current event mix</span>
+        </div>
+        <div class="severity-grid" id="severity-grid">
+          {% for key, value in stats.severity_counts.items() %}
+          <div class="severity-card severity-{{ key|lower }}">
+            <span>{{ key }}</span>
+            <strong>{{ value }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="panel timeline-panel">
+      <div class="panel-header">
+        <h2>Attack Timeline</h2>
+        <span>Last 24 hours</span>
+      </div>
+      <svg id="timeline-chart" viewBox="0 0 960 260" role="img" aria-label="Attack timeline chart"></svg>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/live_feed.js') }}"></script>
+</body>
+</html>
